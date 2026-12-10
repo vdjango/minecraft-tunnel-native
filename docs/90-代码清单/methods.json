@@ -465,13 +465,13 @@
     },
     {
       "path": "bridge/control_client.cpp",
-      "line": 379,
+      "line": 385,
       "kind": "definition",
       "symbol": "bridge::ControlClient::reconnect(const std::string &room)"
     },
     {
       "path": "bridge/control_client.cpp",
-      "line": 380,
+      "line": 386,
       "kind": "declaration",
       "symbol": "bridge::ControlClient::reconnect(const std::string &room)::guard(mutex_)"
     },
