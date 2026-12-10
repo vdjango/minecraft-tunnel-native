@@ -216,7 +216,7 @@ Json https_json(const std::string &origin, const std::string &path,
       break;
     set_option(handle.get(), CURLOPT_TIMEOUT_MS, static_cast<long>(remaining));
     set_option(handle.get(), CURLOPT_CONNECTTIMEOUT_MS,
-               std::min(3000L, static_cast<long>(remaining)));
+               std::min(8000L, static_cast<long>(remaining)));
     result = curl_easy_perform(handle.get());
     curl_easy_getinfo(handle.get(), CURLINFO_REQUEST_SIZE, &request_bytes);
     const bool transient =

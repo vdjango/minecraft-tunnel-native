@@ -366,13 +366,19 @@ Json ControlClient::social(const Json &params) {
     }
     call("social/apply", body);
   }
-  auto inbox = call("social/inbox", {{"after", inbox_cursor_}});
-  Json cursors = Json::array();
-  for (const auto &item : inbox.at("events"))
-    cursors.push_back(item.at("cursor"));
-  if (!cursors.empty()) {
-    call("social/ack", {{"cursors", cursors}, {"state", "delivered"}});
-    inbox_cursor_ = inbox.at("cursor");
+  try {
+    auto inbox = call("social/inbox", {{"after", inbox_cursor_}});
+    Json cursors = Json::array();
+    for (const auto &item : inbox.at("events"))
+      cursors.push_back(item.at("cursor"));
+    if (!cursors.empty()) {
+      call("social/ack", {{"cursors", cursors}, {"state", "delivered"}});
+      inbox_cursor_ = inbox.at("cursor");
+    }
+  } catch (const std::exception &) {
+    // Inbox delivery is retried on the next social refresh; it cannot undo an
+    // operation already accepted by the control service.
+    log("social_inbox_delivery_deferred");
   }
   return call("social/state", Json::object());
 }
