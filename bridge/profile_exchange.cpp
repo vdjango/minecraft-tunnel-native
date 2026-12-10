@@ -137,7 +137,7 @@ Json https_json(const std::string &origin, const std::string &path,
   // Validate origin through the existing access-code issuer policy.
   auto encoded = native::encoding::base64_encode(origin, true);
   const auto issuer = issuer_url(encoded);
-  const bool feedback = path == "/v1/feedback/submit" && !token.empty();
+  const bool feedback = path == "/v1/feedback/submit";
   const auto body = request.dump();
   if (path.empty() || path[0] != '/' ||
       path.find_first_of("\r\n?#") != std::string::npos ||

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "feedback.hpp"
 #include "control_client.hpp"
+#include "profile_exchange.hpp"
 #include "../core/encoding.hpp"
 #include "../core/net.hpp"
 #include "../core/digest.hpp"
@@ -75,7 +76,7 @@ Json submit_feedback(const Profile& profile, const Json& params, ControlClient* 
         throw Failure(-32602, "Feedback archive must be a regular ZIP file");
     const auto size = std::filesystem::file_size(path, error);
     if (error || size == 0 || size > max_archive) throw Failure(-32602, "Feedback archive must be between 1 byte and 20 MiB");
-    if (control) {
+    if (control || params.contains("origin")) {
         if (size > 8u * 1024u * 1024u)
             throw Failure(-32602, "Feedback archive exceeds 8 MiB; export it for manual submission");
         std::ifstream input(path, std::ios::binary);
@@ -91,7 +92,10 @@ Json submit_feedback(const Profile& profile, const Json& params, ControlClient* 
         body["consent"] = true;
         body["archive"] = native::encoding::base64_encode(bytes);
         body["sha256"] = checksum;
-        const auto result = control->feedback(body, params.value("origin", std::string{}));
+        const auto result = control
+            ? control->feedback(body, params.value("origin", std::string{}))
+            : https_json(params.at("origin").get<std::string>(), "/v1/feedback/submit", body, {},
+                         params.value("ca_pem", std::string{}));
         if (!result.value("accepted", false) || result.value("id", std::string{}) != metadata.value("id", std::string{}) ||
             result.value("sha256", std::string{}) != checksum)
             throw Failure(-32000, "Feedback service returned an invalid receipt");

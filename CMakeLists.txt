@@ -371,6 +371,7 @@ if(BUGGCRAFT_BRIDGE)
     endif()
     add_test(NAME control_https COMMAND "${CMAKE_COMMAND}" -E env
       "BUGGCRAFT_HTTP_PROBE=$<TARGET_FILE:buggcraft-control-http-probe>"
+      "BUGGCRAFT_FEEDBACK_BRIDGE=$<TARGET_FILE:buggcraft-bridge>"
       "${Python3_EXECUTABLE}" -m unittest tests.test_control_http -v)
     set_tests_properties(control_https PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" TIMEOUT 45)
     add_executable(buggcraft-bridge-api-tests tests/cpp/bridge_api.c)

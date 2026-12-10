@@ -1,6 +1,7 @@
 """Exercise the product HTTPS owner against real TLS and connection failures."""
 import asyncio
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zipfile
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
@@ -37,6 +39,11 @@ class ControlHttpsTests(unittest.IsolatedAsyncioTestCase):
                 request.transport.abort()
             return web.json_response(body)
 
+        async def feedback(request):
+            body = await request.json()
+            self.calls.append((request.transport, request.headers.get('Authorization'), body))
+            return web.json_response({'accepted': True, 'id': body['id'], 'sha256': body['sha256']})
+
         async def social(request):
             body = await request.json()
             path = request.path.removeprefix('/v1/')
@@ -58,6 +65,7 @@ class ControlHttpsTests(unittest.IsolatedAsyncioTestCase):
 
         app = web.Application()
         app.router.add_post('/v1/probe', respond)
+        app.router.add_post('/v1/feedback/submit', feedback)
         app.router.add_post('/v1/{operation:.*}', social)
         self.server = TestServer(app)
         await self.server.start_server(ssl=context)
@@ -146,6 +154,38 @@ class ControlHttpsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_inbox_failure_preserves_committed_operation_and_retries_cursor(self):
         await self.check_delivery_retry('social/inbox')
+
+    async def test_feedback_submits_before_node_login(self):
+        archive = self.root / 'feedback.zip'
+        with zipfile.ZipFile(archive, 'w') as fixture:
+            fixture.writestr('diagnostics.log', b'x' * (100 * 1024))
+        data = archive.read_bytes()
+        checksum = hashlib.sha256(data).hexdigest()
+        params = {'origin': self.origin, 'ca_pem': (self.root / 'cert.pem').read_text(),
+                  'archive': str(archive), 'metadata': {'id': 'anonymous-test', 'message': 'Problem',
+                                                       'expected': 'Expected', 'contact': ''}}
+        process = await asyncio.create_subprocess_exec(
+            os.environ['BUGGCRAFT_FEEDBACK_BRIDGE'], '--native-bridge',
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
+        self.addAsyncCleanup(self.stop_process, process)
+        for request_id, consent in enumerate((False, True), 1):
+            request = {'jsonrpc': '2.0', 'id': request_id, 'method': 'feedback.submit',
+                       'params': dict(params, consent=consent)}
+            process.stdin.write(json.dumps(request).encode() + b'\n')
+            await process.stdin.drain()
+            response = json.loads(await asyncio.wait_for(process.stdout.readline(), 15))
+            self.assertEqual(response['id'], request_id)
+            if not consent:
+                self.assertIn('consent', response['error']['message'])
+                self.assertEqual(self.calls, [])
+            else:
+                self.assertEqual(response['result'],
+                                 {'accepted': True, 'id': 'anonymous-test', 'sha256': checksum})
+        self.assertEqual(len(self.calls), 1)
+        _, authorization, submitted = self.calls[0]
+        self.assertIsNone(authorization)
+        self.assertEqual(base64.b64decode(submitted['archive']), data)
+        self.assertEqual(submitted['sha256'], checksum)
 
     async def test_ack_failure_preserves_committed_operation_and_retries_cursor(self):
         await self.check_delivery_retry('social/ack')

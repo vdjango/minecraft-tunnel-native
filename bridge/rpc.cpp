@@ -38,7 +38,15 @@ class Rpc {
         if(method=="bridge.diagnostics"){auto value=journal().snapshot();value["native_version"]=BUGGCRAFT_VERSION;return value;}
         if(method=="network.inspect"){auto& n=node(p);if(n.control)return n.control->inspect_network(p.value("refresh",false));
             auto endpoints=n.alternatives;endpoints.insert(endpoints.begin(),n.profile);return network_profile(endpoints,p.value("refresh",false));}
-        if(method=="feedback.submit"){auto& n=node(p);return submit_feedback(n.profile,p,n.control.get());}
+        if (method == "feedback.submit") {
+            if (!p.contains("node")) {
+                if (!p.contains("origin") || !p["origin"].is_string())
+                    throw Failure(-32602, "Feedback service origin is required");
+                return submit_feedback(Profile{}, p);
+            }
+            auto& n = node(p);
+            return submit_feedback(n.profile, p, n.control.get());
+        }
         if(method=="bridge.initialize"){if(p.value("protocol",Json(1))!=1)throw Failure(-32602,"Unsupported bridge protocol version");network_profile();
             return {{"protocol",1},{"name","buggcraft-bridge"},{"jsonrpc","2.0"},{"build",{{"protocol",1},{"implementation","cpp"},{"version",BUGGCRAFT_VERSION},{"signed",false}}},{"transports",{"auto","relay"}},{"mixed_rooms",true},
                 {"methods",{"network.inspect","bridge.diagnostics","node.add","node.remove","node.request","social.operate","node.routes","node.select","node.selected","node.failed","bridge.events","game.status","game.discover","game.announce","room.list","room.resolve","room.host","room.join","room.close","room.request","room.retarget","room.configure","mods.manifest","mods.fetch","mods.status","mods.cancel","mods.configure","feedback.submit","chat.poll","chat.send","session.events","session.list"}},{"limits",{{"request_bytes",8192},{"nodes",16},{"sessions",8}}}};}

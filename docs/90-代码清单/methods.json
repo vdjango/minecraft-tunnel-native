@@ -579,63 +579,63 @@
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 19,
+      "line": 20,
       "kind": "definition",
       "symbol": "bridge::<anonymous>::read_line(Ssh& ssh, ssh_channel channel, std::chrono::steady_clock::time_point deadline)"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 38,
+      "line": 39,
       "kind": "definition",
       "symbol": "bridge::<anonymous>::write_all(Ssh& ssh, ssh_channel channel, const char* data, size_t size, std::chrono::steady_clock::time_point deadline)"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 43,
+      "line": 44,
       "kind": "lambda",
-      "symbol": "bridge::<anonymous>::write_all(Ssh& ssh, ssh_channel channel, const char* data, size_t size, std::chrono::steady_clock::time_point deadline)::<lambda@43>"
+      "symbol": "bridge::<anonymous>::write_all(Ssh& ssh, ssh_channel channel, const char* data, size_t size, std::chrono::steady_clock::time_point deadline)::<lambda@44>"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 52,
+      "line": 53,
       "kind": "definition",
       "symbol": "bridge::<anonymous>::response_line(Ssh& ssh, ssh_channel channel, std::chrono::steady_clock::time_point deadline)"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 65,
+      "line": 66,
       "kind": "definition",
       "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 81,
+      "line": 82,
       "kind": "declaration",
       "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)::input(path, std::ios::binary)"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 87,
+      "line": 88,
       "kind": "declaration",
       "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)::digest(EVP_sha256())"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 113,
+      "line": 117,
       "kind": "declaration",
       "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)::input(path, std::ios::binary)"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 114,
+      "line": 118,
       "kind": "declaration",
       "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)::digest(EVP_sha256())"
     },
     {
       "path": "bridge/feedback.cpp",
-      "line": 125,
+      "line": 129,
       "kind": "lambda",
-      "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)::<lambda@125>"
+      "symbol": "bridge::submit_feedback(const Profile& profile, const Json& params, ControlClient* control)::<lambda@129>"
     },
     {
       "path": "bridge/feedback.hpp",
@@ -2481,49 +2481,49 @@
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 89,
+      "line": 97,
       "kind": "lambda",
-      "symbol": "bridge::Rpc::dispatch(const std::string& method,const Json& p)::<lambda@89>"
+      "symbol": "bridge::Rpc::dispatch(const std::string& method,const Json& p)::<lambda@97>"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 168,
+      "line": 176,
       "kind": "lambda",
-      "symbol": "bridge::Rpc::dispatch(const std::string& method,const Json& p)::<lambda@168>"
+      "symbol": "bridge::Rpc::dispatch(const std::string& method,const Json& p)::<lambda@176>"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 226,
+      "line": 234,
       "kind": "definition",
       "symbol": "bridge::Rpc::exchange(std::string_view line)"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 238,
+      "line": 246,
       "kind": "definition",
       "symbol": "bridge::Rpc::run()"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 250,
+      "line": 258,
       "kind": "definition",
       "symbol": "bridge::* create_rpc()"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 251,
+      "line": 259,
       "kind": "definition",
       "symbol": "bridge::destroy_rpc(Rpc* rpc)"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 252,
+      "line": 260,
       "kind": "definition",
       "symbol": "bridge::exchange_rpc(Rpc* rpc,std::string_view request)"
     },
     {
       "path": "bridge/rpc.cpp",
-      "line": 253,
+      "line": 261,
       "kind": "definition",
       "symbol": "bridge::run_rpc()"
     },
